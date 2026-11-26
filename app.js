@@ -408,7 +408,20 @@ async function submitDiary() {
   S.sending = false; S.submitted = true;
   if (window.DraftGuard) DraftGuard.clear(); // 저장 성공 → 임시저장 삭제
   $("submitBtn").textContent = "제출 완료";
+  $("fixBtn").hidden = false;
   $("outMsg").textContent = S.preview ? "미리보기라 저장하지 않았어." : "제출했어! 이제 글 복사를 눌러 패들렛에 올려 줘.";
+}
+
+/* 2026-11-26 고쳐서 다시 내기(효니 쪽지: 막 찍고 낸 학생이 다시 낼 길이 없었다). 잠금만 풀고 쓴 일기·고른 카드는 화면에 그대로.
+ * 다시 제출하면 백엔드가 새 행을 최신 기록으로 본다. 제출 때 숨긴 «카드 다시 뽑기»도 이 단추로 다시 쓸 수 있게 되돌린다(1번 규칙은 S.redo가 그대로 지킴). */
+function unlockForFix() {
+  if (S.sending || !S.submitted) return;
+  S.submitted = false;
+  renderDraw(false);
+  $("fixBtn").hidden = true;
+  $("submitBtn").disabled = false;
+  $("submitBtn").textContent = "다시 제출";
+  $("outMsg").textContent = "이전으로 돌아가 고친 뒤 «다시 제출»을 눌러 줘. 새로 낸 글이 앞의 것을 대신해.";
 }
 
 async function copyOut() {
@@ -468,6 +481,7 @@ function init() {
   $("s3Next").addEventListener("click", goWrap);
   $("s4Back").addEventListener("click", () => show("s3"));
   $("submitBtn").addEventListener("click", submitDiary);
+  $("fixBtn").addEventListener("click", unlockForFix);
   $("copyBtn").addEventListener("click", copyOut);
   Glossary.start({ terms: GLOSSARY, skip: ["#steps", ".flip"] }); // 어려운 낱말 풀이 (glossary.js)
 }
